@@ -1,0 +1,15 @@
+{
+  "name": "Theo's Explorer",
+  "short_name": "Explorer",
+  "description": "Search any word or idea and learn it with cards: meaning, pictures, Korean, examples and a quiz.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#2F5BD3",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
