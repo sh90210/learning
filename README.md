@@ -18,8 +18,6 @@ Built for a Galaxy Tab S10+ in landscape. Progress is saved on the tablet only.
 World 1 ("망고 섬") teaches reading through picture words: chapters of 4 decodable words (간식 시간, 동물 친구), each split into short stages. Pictures are in `assets/img/`, picture sounds in `assets/sfx/`.
 Units live in `js/curriculum.js`; the rules (lesson length, unlock threshold, review timing) are `RULES` in `js/engine.js`. After changing files, bump `VERSION` in `sw.js` so the tablet picks up the update.
 
-## 태오's Explorer (`explorer/`)
-A separate tablet web app: Theo types any word or idea and gets cards that fit it (meaning, picture or parts, Korean word, examples, word ladder, quiz…).
-- Open `https://sh90210.github.io/learning/explorer/` and add it to the home screen. It installs as its own app.
-- Searches call the Claude API from the tablet. Hold **어른용** for 2 seconds to enter the API key (saved on the tablet only) and pick Haiku (fast) or Sonnet (smarter).
-- Past searches are saved on the tablet and work offline. After changing files, bump `VERSION` in `explorer/sw.js`.
+
+## 태오's Explorer
+Moved to its own repo, [sh90210/explorer](https://github.com/sh90210/explorer), so it installs as a separate app. `explorer/` here only redirects.
