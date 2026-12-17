@@ -2,6 +2,7 @@
   "name": "Theo's Explorer",
   "short_name": "Explorer",
   "description": "Search any word or idea and learn it with cards: meaning, pictures, Korean, examples and a quiz.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
 // Theo's Explorer: works offline for the app itself; searches need internet.
 // Bump VERSION when files change so the tablet picks up the update.
-const VERSION = 'explorer-v1.0.0';
+const VERSION = 'explorer-v1.1.0';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

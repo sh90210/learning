@@ -116,7 +116,7 @@ dialog input,dialog select{height:48px;padding:0 14px;border:2px solid var(--lin
 <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="var(--blue)" stroke-width="3.5"/><path d="M22.5 22.5L31 31" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/></svg>Theo's Explorer</div>
 <form id="f">
 <label for="q" class="sr">Search a word or idea</label>
-<input id="q" type="search" placeholder="Type a word or idea…" autocomplete="off" enterkeyhint="search">
+<input id="q" type="search" placeholder="Type a word or idea · 궁금한 말을 써 봐요" autocomplete="off" enterkeyhint="search">
 <button class="go" id="go" type="submit">Explore</button>
 </form>
 <div class="recent" id="recent"></div>
@@ -140,7 +140,7 @@ dialog input,dialog select{height:48px;padding:0 14px;border:2px solid var(--lin
 {
 const $=s=>document.querySelector(s);
 const out=$('#out'),form=$('#f'),qIn=$('#q'),goBtn=$('#go'),recentEl=$('#recent');
-const STARTERS=['volcano','generous','fraction','photosynthesis','King Sejong','gravity'];
+const STARTERS=['volcano','generous','fraction','무지개','세종대왕','photosynthesis'];
 const EXAMPLE={ok:true,word:'Volcano',kindLabel:'Science idea',partOfSpeech:'noun',sayIt:'vol-KAY-no',
 meaning:'A mountain with an opening on top where hot melted rock, gas and ash push up from deep inside the Earth.',
 bigIdea:'The inside of the Earth is very hot. When melted rock finds a weak spot in the ground, it pushes its way out.',
@@ -153,6 +153,21 @@ examples:{title:'Real volcanoes',items:[{name:'Hallasan',text:'Jeju, Korea. Quie
 explore:['magma','earthquake','tectonic plates','island','mountain'],
 quiz:{question:'What do we call magma once it comes out of the volcano?',options:['Ash','Lava','Steam'],answer:1,why:'Melted rock is called magma underground and lava once it reaches the surface.'}};
 
+const hasKo=s=>/[\u3131-\u318E\uAC00-\uD7A3]/.test(s);
+const T={
+en:{idea:'Idea',example:'Example',say:'Say it: ',big:'Big idea: ',hear:'Hear it',picture:'Picture it',how:'How it happens',ladder:'Word ladder',ladderNote:w=>'From strongest to weakest. Where does '+w+' fit?',
+pictureN:(n,d)=>'Picture it: '+n+'/'+d,top:'Top: ',topT:'how many pieces you have.',bottom:'Bottom: ',bottomT:'how many equal pieces in all.',groupsT:(g,e)=>'Picture it: '+g+' groups of '+e,
+like:"It's like…",other:'In Korean',otherLang:'ko',otherVoice:'ko-KR',hearOther:'Hear it in Korean',wow:'Wow fact',real:'Real-life examples',sent:'See it in a sentence',sameOpp:'Same and opposite',similar:'Similar: ',opposite:'Opposite: ',family:'Word family',useIt:'Use it today',
+explore:'Explore next',exploreNote:w=>'Ideas connected to '+w+'. Tap one to keep going.',quiz:'Quick check',yes:'Yes! ',exNote:'This is an example page. Search any word or idea to make a new one.',voice:'en-US',
+exploring:q=>'Exploring "'+q+'"…',finding:'Finding the meaning, examples and a quiz.',another:'Let\u2019s try another one',notFound:'I couldn\u2019t find that one.',oops:'Oops',
+noKey:'A grown-up needs to add a Claude API key first. Hold the 어른용 button for 2 seconds.',ready:'Almost ready!',auth:'The API key isn\u2019t working. A grown-up should check it in settings.',rate:'Lots of searches! Take a short break and try again.',offline:'No internet right now. Words you searched before still work.',fail:'Something went wrong. Try again in a moment.',again:'Try again'},
+ko:{idea:'궁금한 것',example:'예시',say:'한자: ',big:'핵심: ',hear:'들어 보기',picture:'그림으로 보기',how:'이렇게 일어나요',ladder:'낱말 사다리',ladderNote:w=>'가장 센 말부터 약한 말까지. '+w+'은(는) 어디쯤일까요?',
+pictureN:(n,d)=>'그림으로 보기: '+d+'분의 '+n,top:'위: ',topT:'내가 가진 조각 수',bottom:'아래: ',bottomT:'똑같이 나눈 전체 조각 수',groupsT:(g,e)=>'그림으로 보기: '+e+'개씩 '+g+'묶음',
+like:'이건 마치…',other:'영어로는',otherLang:'en',otherVoice:'en-US',hearOther:'영어로 들어 보기',wow:'놀라운 사실',real:'실제로 볼 수 있는 곳',sent:'문장으로 보기',sameOpp:'비슷한 말, 반대말',similar:'비슷한 말: ',opposite:'반대말: ',family:'함께 쓰는 말',useIt:'오늘 써 보기',
+explore:'더 알아보기',exploreNote:w=>w+'와(과) 관련된 것들이에요. 눌러서 계속 알아봐요.',quiz:'퀴즈',yes:'정답! ',exNote:'예시 화면이에요. 궁금한 낱말을 검색해 보세요.',voice:'ko-KR',
+exploring:q=>'"'+q+'" 알아보는 중…',finding:'뜻, 예시, 퀴즈를 찾고 있어요.',another:'다른 걸 찾아볼까요?',notFound:'그건 찾지 못했어요.',oops:'앗!',
+noKey:'어른이 먼저 Claude API 키를 넣어야 해요. 어른용 버튼을 2초 동안 눌러 주세요.',ready:'거의 다 됐어요!',auth:'API 키가 작동하지 않아요. 어른이 설정을 확인해 주세요.',rate:'검색을 많이 했어요! 잠깐 쉬었다가 다시 해 봐요.',offline:'지금은 인터넷이 안 돼요. 전에 찾아본 낱말은 볼 수 있어요.',fail:'문제가 생겼어요. 잠시 후 다시 해 봐요.',again:'다시 하기'}};
+let L=T.en;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let recent=store.get('te-recent',[]);
 const cache=store.get('te-cache',{});
@@ -169,7 +184,7 @@ function speak(text,lang){if(!canSpeak)return;try{speechSynthesis.cancel();const
 const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
 function spkBtn(text,lang,label){if(!canSpeak)return null;const b=el('button',{class:'spk',type:'button','aria-label':label,on:()=>speak(text,lang)});b.innerHTML=SPK;return b}
 
-function bolded(sentence,word){const p=el('p');const stem=word.toLowerCase().replace(/(e|y|s)$/,'').slice(0,Math.max(3,word.length-2));if(!stem){p.textContent=sentence;return p}
+function bolded(sentence,word){const p=el('p');const stem=hasKo(word)?word.replace(/(하다|다)$/,''):word.toLowerCase().replace(/(e|y|s)$/,'').slice(0,Math.max(3,word.length-2));if(!stem){p.textContent=sentence;return p}
 const re=new RegExp('('+stem.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\w*)','ig');sentence.split(re).forEach((part,i)=>p.append(i%2?el('b',{},part):part));return p}
 
 function pie(n,d){d=Math.max(1,Math.min(12,Math.round(d)));n=Math.max(0,Math.min(d,Math.round(n)));const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('width','150');svg.setAttribute('height','150');svg.setAttribute('viewBox','0 0 150 150');svg.setAttribute('role','img');svg.setAttribute('aria-label',`A circle cut into ${d} equal pieces with ${n} colored`);
@@ -178,36 +193,36 @@ p.setAttribute('d',d===1?'M75 5A70 70 0 1 1 74.99 5Z':`M75 75L${x0} ${y0}A70 70 
 const c=document.createElementNS(ns,'circle');c.setAttribute('cx','75');c.setAttribute('cy','75');c.setAttribute('r','70');c.setAttribute('fill','none');c.setAttribute('stroke','var(--pieedge)');c.setAttribute('stroke-width','3');svg.append(c);return svg}
 
 const R={
-parts:d=>{const p=d.parts;if(!p||!arr(p.items).length)return null;return card('',str(p.title)||'Picture it',el('div',{class:'parts'},arr(p.items).slice(0,8).map(x=>el('div',{class:'tile'},el('b',{},str(x.name)),el('span',{},str(x.what))))))},
-steps:d=>{const s=d.steps;if(!s||!arr(s.items).length)return null;return card('',str(s.title)||'How it happens',el('ol',{class:'steps'},arr(s.items).slice(0,8).map(x=>el('li',{},el('span',{},str(x))))))},
-ladder:d=>{const L=arr(d.ladder&&d.ladder.words);if(L.length<2)return null;const me=str(d.word).toLowerCase();const n=L.length;
-return card('','Word ladder',el('p',{class:'note',style:'margin-bottom:12px'},'From strongest to weakest. Where does '+str(d.word)+' fit?'),el('div',{class:'ladder'},L.slice(0,7).map((w,i)=>{const isMe=str(w.word).toLowerCase()===me;return el('div',{class:'rung'+(isMe?' me':'')},el('div',{style:`width:${Math.round(95-i*(60/Math.max(1,n-1)))}%`},str(w.word),w.note?el('small',{},str(w.note)):null))})))},
+parts:d=>{const p=d.parts;if(!p||!arr(p.items).length)return null;return card('',str(p.title)||L.picture,el('div',{class:'parts'},arr(p.items).slice(0,8).map(x=>el('div',{class:'tile'},el('b',{},str(x.name)),el('span',{},str(x.what))))))},
+steps:d=>{const s=d.steps;if(!s||!arr(s.items).length)return null;return card('',str(s.title)||L.how,el('ol',{class:'steps'},arr(s.items).slice(0,8).map(x=>el('li',{},el('span',{},str(x))))))},
+ladder:d=>{const LW=arr(d.ladder&&d.ladder.words);if(LW.length<2)return null;const me=str(d.word).toLowerCase();const n=LW.length;
+return card('',L.ladder,el('p',{class:'note',style:'margin-bottom:12px'},L.ladderNote(str(d.word))),el('div',{class:'ladder'},LW.slice(0,7).map((w,i)=>{const isMe=str(w.word).toLowerCase()===me;return el('div',{class:'rung'+(isMe?' me':'')},el('div',{style:`width:${Math.round(95-i*(60/Math.max(1,n-1)))}%`},str(w.word),w.note?el('small',{},str(w.note)):null))})))},
 mathVisual:d=>{const m=d.mathVisual;if(!m)return null;
-if(m.type==='fraction'&&+m.denominator>0){const n=+m.numerator,dd=+m.denominator;return card('',`Picture it: ${n}/${dd}`,el('div',{class:'viz'},pie(n,dd),el('div',{class:'frac','aria-hidden':'true'},el('span',{},n),el('i'),el('span',{},dd)),el('div',{class:'note',style:'flex:1 1 140px'},el('div',{},el('b',{},'Top: '),'how many pieces you have.'),el('div',{},el('b',{},'Bottom: '),'how many equal pieces in all.'))))}
-if(m.type==='groups'&&+m.groups>0&&+m.each>0){const g=Math.min(10,+m.groups),e=Math.min(12,+m.each);return card('',`Picture it: ${g} groups of ${e}`,el('div',{class:'groups',role:'img','aria-label':`${g} groups with ${e} dots each`},Array.from({length:g},()=>el('div',{class:'grp'},Array.from({length:e},()=>el('i',{class:'dot'}))))),el('p',{class:'note',style:'margin-top:10px'},`${g} × ${e} = ${g*e}`))}
+if(m.type==='fraction'&&+m.denominator>0){const n=+m.numerator,dd=+m.denominator;return card('',L.pictureN(n,dd),el('div',{class:'viz'},pie(n,dd),el('div',{class:'frac','aria-hidden':'true'},el('span',{},n),el('i'),el('span',{},dd)),el('div',{class:'note',style:'flex:1 1 140px'},el('div',{},el('b',{},L.top),L.topT),el('div',{},el('b',{},L.bottom),L.bottomT))))}
+if(m.type==='groups'&&+m.groups>0&&+m.each>0){const g=Math.min(10,+m.groups),e=Math.min(12,+m.each);return card('',L.groupsT(g,e),el('div',{class:'groups',role:'img','aria-label':`${g} groups with ${e} dots each`},Array.from({length:g},()=>el('div',{class:'grp'},Array.from({length:e},()=>el('i',{class:'dot'}))))),el('p',{class:'note',style:'margin-top:10px'},`${g} × ${e} = ${g*e}`))}
 return null},
-analogy:d=>str(d.analogy)?card('blue',"It's like…",el('p',{},str(d.analogy))):null,
-korean:d=>{const k=d.korean;if(!k||!str(k.word))return null;return card('','In Korean',el('div',{style:'display:flex;align-items:center;gap:12px'},el('div',{class:'ko',lang:'ko'},str(k.word)),spkBtn(str(k.word),'ko-KR','Hear it in Korean')),el('div',{class:'sub'},str(k.romanization)),k.note?el('p',{style:'margin-top:8px;font-size:15px'},str(k.note)):null)},
-funFact:d=>str(d.funFact)?card('green','Wow fact',el('p',{},str(d.funFact))):null,
-examples:d=>{const x=d.examples;if(!x||!arr(x.items).length)return null;return card('',str(x.title)||'Real-life examples',el('div',{class:'tiles'},arr(x.items).slice(0,4).map(i=>el('div',{class:'tile'},el('b',{},str(i.name)),el('span',{},str(i.text))))))},
-sentences:d=>{const s=arr(d.sentences).map(str).filter(Boolean);if(!s.length)return null;return card('','See it in a sentence',el('div',{class:'sent'},s.slice(0,4).map(x=>bolded(x,str(d.word)))))},
-sameOpposite:d=>{const s=d.sameOpposite;if(!s||(!arr(s.same).length&&!arr(s.opposite).length))return null;return card('blue','Same and opposite',arr(s.same).length?el('p',{},el('b',{},'Similar: '),arr(s.same).map(str).join(', ')):null,arr(s.opposite).length?el('p',{},el('b',{},'Opposite: '),arr(s.opposite).map(str).join(', ')):null)},
-wordFamily:d=>{const w=arr(d.wordFamily);if(!w.length)return null;return card('green','Word family',w.slice(0,5).map(x=>el('p',{},el('b',{},str(x.word)),x.note?' ('+str(x.note)+')':'')))},
-useIt:d=>str(d.useIt)?card('orange','Use it today',el('p',{},str(d.useIt))):null,
-explore:d=>{const e=arr(d.explore).map(str).filter(Boolean);if(!e.length)return null;return card('','Explore next',el('p',{class:'note',style:'margin-bottom:12px'},'Ideas connected to '+str(d.word)+'. Tap one to keep going.'),el('div',{class:'chips'},e.slice(0,6).map(t=>el('button',{class:'chip',type:'button',on:()=>search(t)},t))))}
+analogy:d=>str(d.analogy)?card('blue',L.like,el('p',{},str(d.analogy))):null,
+korean:d=>{const k=d.lang==='ko'?(d.english||d.korean):d.korean;if(!k||!str(k.word))return null;return card('',L.other,el('div',{style:'display:flex;align-items:center;gap:12px'},el('div',{class:'ko',lang:L.otherLang},str(k.word)),spkBtn(str(k.word),L.otherVoice,L.hearOther)),el('div',{class:'sub'},str(k.romanization||k.sayIt)),k.note?el('p',{style:'margin-top:8px;font-size:15px'},str(k.note)):null)},
+funFact:d=>str(d.funFact)?card('green',L.wow,el('p',{},str(d.funFact))):null,
+examples:d=>{const x=d.examples;if(!x||!arr(x.items).length)return null;return card('',str(x.title)||L.real,el('div',{class:'tiles'},arr(x.items).slice(0,4).map(i=>el('div',{class:'tile'},el('b',{},str(i.name)),el('span',{},str(i.text))))))},
+sentences:d=>{const s=arr(d.sentences).map(str).filter(Boolean);if(!s.length)return null;return card('',L.sent,el('div',{class:'sent'},s.slice(0,4).map(x=>bolded(x,str(d.word)))))},
+sameOpposite:d=>{const s=d.sameOpposite;if(!s||(!arr(s.same).length&&!arr(s.opposite).length))return null;return card('blue',L.sameOpp,arr(s.same).length?el('p',{},el('b',{},L.similar),arr(s.same).map(str).join(', ')):null,arr(s.opposite).length?el('p',{},el('b',{},L.opposite),arr(s.opposite).map(str).join(', ')):null)},
+wordFamily:d=>{const w=arr(d.wordFamily);if(!w.length)return null;return card('green',L.family,w.slice(0,5).map(x=>el('p',{},el('b',{},str(x.word)),x.note?' ('+str(x.note)+')':'')))},
+useIt:d=>str(d.useIt)?card('orange',L.useIt,el('p',{},str(d.useIt))):null,
+explore:d=>{const e=arr(d.explore).map(str).filter(Boolean);if(!e.length)return null;return card('',L.explore,el('p',{class:'note',style:'margin-bottom:12px'},L.exploreNote(str(d.word))),el('div',{class:'chips'},e.slice(0,6).map(t=>el('button',{class:'chip',type:'button',on:()=>search(t)},t))))}
 };
 function quizEl(q){if(!q||!str(q.question)||arr(q.options).length<2)return null;const ans=+q.answer;const why=el('p',{class:'why',hidden:''},str(q.why));let done=false;
-const btns=arr(q.options).slice(0,4).map((o,i)=>el('button',{class:'opt',type:'button',on:e=>{if(done)return;const ok=i===ans;e.currentTarget.classList.add(ok?'right':'wrong');if(ok){done=true;why.prepend(el('b',{},'Yes! '));why.hidden=false}else{e.currentTarget.disabled=true}}},str(o)));
-return el('section',{class:'quiz'},el('div',{class:'q'},el('div',{class:'lbl'},'Quick check'),el('div',{class:'qt'},str(q.question))),el('div',{class:'opts'},btns),why)}
+const btns=arr(q.options).slice(0,4).map((o,i)=>el('button',{class:'opt',type:'button',on:e=>{if(done)return;const ok=i===ans;e.currentTarget.classList.add(ok?'right':'wrong');if(ok){done=true;why.prepend(el('b',{},L.yes));why.hidden=false}else{e.currentTarget.disabled=true}}},str(o)));
+return el('section',{class:'quiz'},el('div',{class:'q'},el('div',{class:'lbl'},L.quiz),el('div',{class:'qt'},str(q.question))),el('div',{class:'opts'},btns),why)}
 
-function render(d,isExample){out.replaceChildren();
+function render(d,isExample){out.replaceChildren();L=T[d.lang==='ko'?'ko':'en'];out.lang=d.lang==='ko'?'ko':'en';
 const hero=el('section',{class:'card hero'},
-el('div',{class:'tags'},el('span',{class:'tag'},str(d.kindLabel)||'Idea'),str(d.partOfSpeech)?el('span',{class:'tag plain'},str(d.partOfSpeech)):null,isExample?el('span',{class:'tag plain'},'Example'):null),
+el('div',{class:'tags'},el('span',{class:'tag'},str(d.kindLabel)||L.idea),str(d.partOfSpeech)?el('span',{class:'tag plain'},str(d.partOfSpeech)):null,isExample?el('span',{class:'tag plain'},L.example):null),
 el('h1',{},str(d.word)),
-str(d.sayIt)?el('div',{class:'say'},spkBtn(str(d.word),'en-US','Hear it'),el('span',{},'Say it: ',el('b',{},str(d.sayIt)))):null,
+el('div',{class:'say'},spkBtn(str(d.word),L.voice,L.hear),str(d.sayIt)?el('span',{},L.say,el('b',{},str(d.sayIt))):null),
 el('p',{class:'meaning'},str(d.meaning)),
-str(d.bigIdea)?el('p',{class:'big'},'Big idea: '+str(d.bigIdea)):null);
-const names=arr(d.cards).map(str).filter(n=>R[n]&&n!=='quiz');
+str(d.bigIdea)?el('p',{class:'big'},L.big+str(d.bigIdea)):null);
+const names=arr(d.cards).map(str).map(n=>n==='english'?'korean':n).filter(n=>R[n]&&n!=='quiz');
 for(const must of ['korean','explore'])if(!names.includes(must))names.push(must);
 const built=[];const seen=new Set();for(const n of names){if(seen.has(n))continue;seen.add(n);let c=null;try{c=R[n](d)}catch{}if(c)built.push({n,c})}
 const visualIdx=built.findIndex(b=>['parts','mathVisual','ladder','steps'].includes(b.n));
@@ -254,21 +269,54 @@ Otherwise reply with only one JSON object:
 
 Always include "korean", "explore" and "quiz". For a word, favor sentences, ladder, sameOpposite, wordFamily, useIt. For a science or nature idea, favor parts or steps, analogy, funFact, examples. For math, favor mathVisual if it fits, analogy, examples, steps.`;
 
+const PROMPT_KO=q=>`초등학교 3학년(8~9살)인 태오를 위한 학습 화면을 채워 주세요. 태오는 한국어와 영어를 함께 쓰는 가정에서 자라요. 태오가 검색한 말: "${q.replace(/"/g,"'")}"
+
+모든 내용을 한국어로, 초등 3학년이 읽기 쉬운 짧고 다정한 문장으로, 정확하게 써 주세요. 맞춤법이 틀렸다면 태오가 뜻한 말로 이해해 주세요.
+어린이에게 맞지 않거나 실제 낱말이나 개념이 아니면 {"ok":false,"message":"<다정한 한 문장>","suggestions":["<어린이에게 맞는 비슷한 검색어 3개>"]} 만 답해 주세요.
+
+그 밖에는 JSON 객체 하나로만 답해 주세요. 필드 이름은 아래 영어 그대로 쓰고, 값은 모두 한국어로 써 주세요:
+{"ok":true,
+"word":"<검색한 낱말이나 개념>",
+"kindLabel":"<2~4글자: 과학, 수학, 꾸미는 말, 역사, 장소, 인물, 동물 등>",
+"partOfSpeech":"<명사, 동사, 형용사… 또는 빈칸>",
+"sayIt":"<한자어라면 한자와 뜻 풀이(예: 火山 불 화, 메 산), 아니면 빈칸>",
+"meaning":"<1~2문장>",
+"bigIdea":"<가장 중요한 한 문장>",
+"cards":[<아래 카드 이름 중 이 검색에 가장 잘 맞는 5~8개, 중요한 순서대로>],
+그리고 고른 카드마다 필드를 하나씩:
+"parts":{"title":"<예: 화산의 구조>","items":[{"name":"","what":"<짧게>"}]}  -> 물건, 몸, 기계, 장소의 부분 3~6개
+"steps":{"title":"<예: 이렇게 일어나요>","items":["<짧은 단계>"]}  -> 과정, 한살이, 역사 순서 3~6단계
+"ladder":{"words":[{"word":"","note":"<2~4낱말>"}]}  -> 뜻이 비슷한 말 4~6개를 센 말부터 약한 말 순서로, 검색한 말을 꼭 포함. 꾸미는 말과 감정에
+"mathVisual":{"type":"fraction","numerator":3,"denominator":4} 또는 {"type":"groups","groups":3,"each":4}  -> 이 그림으로 보여 줄 수 있는 수학 개념에만 (분모 12까지, 묶음 10까지, 묶음당 12까지)
+"analogy":"<아이 생활 속 비유, '이건 마치'라는 말 없이>"
+"english":{"word":"<영어 낱말>","sayIt":"<한글로 쓴 영어 발음, 예: 볼케이노>","note":"<영어 낱말에 대한 도움 되는 한 문장, 또는 빈칸>"}
+"funFact":"<놀랍고 사실인 한 가지, 한국과 관련된 좋은 사실이 있으면 그것>"
+"examples":{"title":"<예: 실제 화산들 / 이런 데서 볼 수 있어요>","items":[{"name":"","text":"<짧게>"}]}  -> 실제 예 3개
+"sentences":["<그 낱말을 쓴 예문 3개>"]
+"sameOpposite":{"same":[""],"opposite":[""]}
+"wordFamily":[{"word":"","note":"<2~4낱말>"}]  -> 함께 쓰는 말이나 파생어
+"useIt":"<오늘 그 말이나 개념을 써 볼 작은 도전>"
+"explore":["<다음에 찾아볼 관련 개념 4~6개, 한국어로>"]
+"quiz":{"question":"","options":["","",""],"answer":<정답 번호, 0부터>,"why":"<한 문장>"}
+
+"english", "explore", "quiz"는 항상 넣어 주세요. 낱말이면 sentences, ladder, sameOpposite, wordFamily, useIt을, 과학이나 자연이면 parts나 steps, analogy, funFact, examples를, 수학이면 맞을 때 mathVisual, analogy, examples, steps를 골라 주세요.`;
+
 async function search(raw){const q=str(raw).slice(0,60);if(!q)return;qIn.value=q;window.scrollTo({top:0});
 const key=q.toLowerCase();
 recent=[q,...recent.filter(r=>r.toLowerCase()!==key)].slice(0,8);store.set('te-recent',recent);drawRecent();
 if(cache[key]){render(cache[key]);return}
-if(!cfg.key){status({text:'Almost ready!'},'A grown-up needs to add a Claude API key first. Hold the 어른용 button for 2 seconds.');return}
+const lang=hasKo(q)?'ko':'en';L=T[lang];
+if(!cfg.key){status({text:L.ready},L.noKey);return}
 ctl?.abort();ctl=new AbortController();const my=ctl;
-goBtn.disabled=true;status({text:'Exploring "'+q+'"…',spin:true},'Finding the meaning, examples and a quiz.');
-try{const d=await askClaude(PROMPT(q),my.signal);
+goBtn.disabled=true;status({text:L.exploring(q),spin:true},L.finding);
+try{const d=await askClaude(lang==='ko'?PROMPT_KO(q):PROMPT(q),my.signal);
 if(my!==ctl)return;
-if(!d||d.ok===false){status({text:'Let\u2019s try another one'},str(d&&d.message)||'I couldn\u2019t find that one.',suggestions(arr(d&&d.suggestions).map(str).filter(Boolean).slice(0,3).concat(arr(d&&d.suggestions).length?[]:STARTERS.slice(0,3))));return}
+if(!d||d.ok===false){status({text:L.another},str(d&&d.message)||L.notFound,suggestions(arr(d&&d.suggestions).map(str).filter(Boolean).slice(0,3).concat(arr(d&&d.suggestions).length?[]:STARTERS.slice(0,3))));return}
 if(!str(d.word)||!str(d.meaning))throw{code:'invalid_json'};
-cache[key]=d;const keys=Object.keys(cache);if(keys.length>40)delete cache[keys[0]];store.set('te-cache',cache);render(d)}
+d.lang=lang;cache[key]=d;const keys=Object.keys(cache);if(keys.length>40)delete cache[keys[0]];store.set('te-cache',cache);render(d)}
 catch(e){if(e&&e.code==='cancelled')return;const c=e&&e.code;
-const msg=c==='auth'?'The API key isn\u2019t working. A grown-up should check it in settings.':c==='rate_limited'?'Lots of searches! Take a short break and try again.':c==='offline'?'No internet right now. Words you searched before still work.':'Something went wrong. Try again in a moment.';
-status({text:'Oops'},msg,c==='auth'?null:el('button',{class:'go',type:'button',on:()=>{delete cache[key];search(q)}},'Try again'))}
+const msg=c==='auth'?L.auth:c==='rate_limited'?L.rate:c==='offline'?L.offline:L.fail;
+status({text:L.oops},msg,c==='auth'?null:el('button',{class:'go',type:'button',on:()=>{delete cache[key];search(q)}},L.again))}
 finally{if(my===ctl)goBtn.disabled=false}}
 
 form.addEventListener('submit',e=>{e.preventDefault();search(qIn.value)});
